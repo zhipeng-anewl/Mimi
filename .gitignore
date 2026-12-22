@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Environment variables (sensitive)
+.env
+.env.local
+.env.*.local
+
+# Next.js build output
+.next/
+out/
+
+# Next.js auto-generated type references (rewritten by next dev)
+next-env.d.ts
+
+# TypeScript build info
+*.tsbuildinfo
+
+# pnpm
+pnpm-debug.log*
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# WeChat DevTools generated
+miniprogram/miniprogram_npm/
+miniprogram/project.private.config.json
+
+# Test coverage
+coverage/
+
+# ACL repair artifacts
+acl-backup-*.json
+acl-backup-*.json.ps1
+acl-report-*.jsonl
+
+# Design source files (local reference only)
+*.sketch
+
+# Misc
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

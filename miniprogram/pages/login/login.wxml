@@ -1,0 +1,87 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Mimi</view>
+    <view class="title">
+      {{mode == 'guide' ? '选择你的身份' : '登录后继续'}}
+    </view>
+    <view class="subtitle">{{campusName}} · {{zoneName}}</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <block wx:if="{{mode == 'guide'}}">
+    <view class="card">
+      <view class="row">
+        <view class="card-title">点餐 · 我是学生</view>
+        <view class="badge">推荐</view>
+      </view>
+      <view class="card-text">浏览食堂和小摊，下单送到宿舍。</view>
+      <button
+        class="btn"
+        style="margin-top: 24rpx;"
+        data-intent="customer"
+        loading="{{pendingIntent == 'customer'}}"
+        disabled="{{loading}}"
+        bindtap="loginAs"
+      >
+        微信登录
+      </button>
+    </view>
+
+    <view class="card">
+      <view class="card-title">开店 · 我是商家</view>
+      <view class="card-text">管理菜单、接单出餐；未入驻会先进入申请流程。</view>
+      <button
+        class="btn btn-secondary"
+        style="margin-top: 24rpx;"
+        data-intent="merchant"
+        loading="{{pendingIntent == 'merchant'}}"
+        disabled="{{loading}}"
+        bindtap="loginAs"
+      >
+        登录 / 申请入驻
+      </button>
+    </view>
+
+    <view class="card">
+      <view class="card-title">配送 · 我是骑手</view>
+      <view class="card-text">接单取餐，赚取配送报酬；需通过资格审核。</view>
+      <button
+        class="btn btn-secondary"
+        style="margin-top: 24rpx;"
+        data-intent="courier"
+        loading="{{pendingIntent == 'courier'}}"
+        disabled="{{loading}}"
+        bindtap="loginAs"
+      >
+        登录 / 申请接单
+      </button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">微信快捷登录</view>
+      <view class="card-text">
+        登录后可以保存宿舍地址、下单和查看订单。
+      </view>
+      <button
+        class="btn"
+        style="margin-top: 24rpx;"
+        loading="{{loading}}"
+        disabled="{{loading}}"
+        bindtap="handleLogin"
+      >
+        微信登录
+      </button>
+    </view>
+  </block>
+
+  <view wx:if="{{agreementVersion}}" class="card-text" style="text-align: center;">
+    当前用户协议版本：{{agreementVersion}}
+  </view>
+
+  <view class="card-text" style="margin-top: 12rpx; text-align: center;">
+    登录即表示同意《用户协议》和《隐私政策》。
+  </view>
+</view>

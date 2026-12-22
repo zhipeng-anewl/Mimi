@@ -1,0 +1,173 @@
+<view class="page {{items.length > 0 ? 'page--with-footer' : ''}}">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <button
+    wx:if="{{error}}"
+    class="btn btn-secondary btn-small"
+    style="margin-bottom: 24rpx;"
+    bindtap="retryLoad"
+  >
+    重新加载
+  </button>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载购物车…</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{cart == null || items.length == 0}}" class="card">
+      <view class="card-title">购物车是空的</view>
+      <view class="card-text">去店铺选择想吃的餐品吧。</view>
+      <button class="btn" style="margin-top: 24rpx;" bindtap="goHome">
+        返回首页
+      </button>
+    </view>
+
+    <block wx:else>
+      <view class="card">
+        <view
+          class="list-item"
+          style="border-bottom: none; padding: 0;"
+          hover-class="is-pressed"
+          bindtap="selectAddress"
+        >
+          <view class="list-item__label">
+            <view class="card-text" style="margin-top: 0;">收货地址</view>
+            <view class="card-title" style="margin-top: 8rpx;">
+              {{addressLabel || '请先添加宿舍地址'}}
+            </view>
+          </view>
+          <view class="list-item__arrow">›</view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="row">
+          <view class="card-title">{{cart.merchantName}}</view>
+          <view class="badge">共 {{itemCount}} 件</view>
+        </view>
+        <view wx:if="{{preview}}" class="card-text">
+          预计 {{preview.merchant.prepMinutes}} 分钟出餐
+        </view>
+
+        <view wx:for="{{items}}" wx:key="skuId" class="merchant-item">
+          <view class="row">
+            <view>
+              <view class="merchant-name">{{item.productName}}</view>
+              <view class="merchant-meta">{{item.skuName}} · {{item.priceLabel}}</view>
+            </view>
+            <view class="price">{{item.lineTotalLabel}}</view>
+          </view>
+
+          <view class="row" style="margin-top: 16rpx; justify-content: flex-end;">
+            <button
+              class="btn btn-secondary btn-small"
+              data-sku-id="{{item.skuId}}"
+              data-delta="-1"
+              bindtap="changeQuantity"
+            >
+              −
+            </button>
+            <text class="merchant-name" style="padding: 0 20rpx;">
+              {{item.quantity}}
+            </text>
+            <button
+              class="btn btn-secondary btn-small"
+              data-sku-id="{{item.skuId}}"
+              data-delta="1"
+              bindtap="changeQuantity"
+            >
+              +
+            </button>
+            <button
+              class="btn btn-danger btn-small"
+              style="margin-left: 16rpx;"
+              data-sku-id="{{item.skuId}}"
+              bindtap="removeItem"
+            >
+              删除
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view
+          class="info-row"
+          hover-class="is-pressed"
+          bindtap="selectDeliveryMethod"
+        >
+          <view class="info-row__label">配送方式</view>
+          <view class="row" style="gap: 8rpx;">
+            <view class="info-row__value">
+              {{deliveryMethod == 'door' ? '配送至门口' : '配送至楼下'}}
+            </view>
+            <view
+              wx:if="{{deliveryMethods.length > 1}}"
+              class="list-item__arrow"
+            >
+              ›
+            </view>
+          </view>
+        </view>
+
+        <view class="info-row">
+          <view class="info-row__label">支付方式</view>
+          <view class="info-row__value">微信支付</view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">订单备注</view>
+        <input
+          class="field-input"
+          placeholder-class="field-placeholder"
+          style="margin-top: 16rpx;"
+          maxlength="200"
+          placeholder="例如：少辣、放门口"
+          value="{{remark}}"
+          bindinput="onRemarkInput"
+        />
+      </view>
+
+      <view wx:if="{{preview}}" class="card">
+        <view class="info-row">
+          <view class="info-row__label">商品小计</view>
+          <view class="info-row__value">{{subtotalLabel}}</view>
+        </view>
+        <view class="info-row">
+          <view class="info-row__label">打包费</view>
+          <view class="info-row__value">{{packFeeLabel}}</view>
+        </view>
+        <view class="info-row">
+          <view class="info-row__label">配送费</view>
+          <view class="info-row__value">{{deliveryFeeLabel}}</view>
+        </view>
+        <view class="divider"></view>
+        <view class="row">
+          <text class="card-title">合计</text>
+          <text class="price price-lg">{{totalLabel}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{previewLoading}}" class="card">
+        <view class="card-text">正在核对库存和金额…</view>
+      </view>
+
+      <view class="footer-bar">
+        <view class="footer-bar__info">
+          <view class="footer-bar__label">合计（{{itemCount}} 件）</view>
+          <view class="price price-lg">{{totalLabel || '—'}}</view>
+        </view>
+        <button
+          class="btn footer-bar__action"
+          loading="{{submitting}}"
+          disabled="{{submitting || preview == null || previewLoading}}"
+          bindtap="submitOrder"
+        >
+          提交订单
+        </button>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,329 @@
+<view class="page merchant-shell">
+  <view wx:if="{{error}}" class="column">
+    <view class="error">{{error}}</view>
+    <button class="btn btn-secondary btn-small" bindtap="retryLoad">
+      重新加载
+    </button>
+  </view>
+
+  <view wx:if="{{newOrderNotice}}" class="notice">
+    <view class="notice-title">有新的待接单订单</view>
+    <view class="notice-text">
+      当前待接单 {{pendingAcceptanceCount}} 单，请尽快处理；离开本页将暂停提醒。
+    </view>
+    <view class="notice-actions">
+      <button class="btn btn-small" bindtap="viewPendingOrders">
+        查看订单
+      </button>
+      <button class="btn btn-secondary btn-small" bindtap="dismissNotice">
+        稍后处理
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载商家工作台…</view>
+  </view>
+
+  <block wx:elif="{{noMerchant}}">
+    <view class="card">
+      <view class="card-title">还没有商家身份</view>
+      <view class="card-text">
+        提交商家入驻申请，审核通过后即可进入工作台。
+      </view>
+      <button class="btn" style="margin-top: 24rpx;" bindtap="goApply">
+        去商家入驻
+      </button>
+    </view>
+    <button class="btn btn-secondary" bindtap="backToCustomer">
+      返回点餐
+    </button>
+  </block>
+
+  <block wx:elif="{{merchant}}">
+    <view class="card">
+      <view class="row">
+        <view class="card-title">{{merchant.name}}</view>
+        <view
+          class="badge {{merchant.acceptingOrders ? 'badge--success' : 'badge--neutral'}}"
+        >
+          {{merchant.acceptingOrders ? '接单中' : '休息中'}}
+        </view>
+      </view>
+      <view wx:if="{{merchant.description}}" class="card-text text-clamp-2">
+        {{merchant.description}}
+      </view>
+
+      <view class="stat-row">
+        <view class="stat-block">
+          <view class="stat-value">{{todayOrderCount}}</view>
+          <view class="stat-label">今日订单</view>
+        </view>
+        <view class="stat-block">
+          <view class="stat-value">{{pendingAcceptanceCount}}</view>
+          <view class="stat-label">待接单</view>
+        </view>
+        <view class="stat-block">
+          <view class="stat-value">{{todayRevenueLabel}}</view>
+          <view class="stat-label">今日营业额</view>
+        </view>
+      </view>
+
+      <button
+        class="btn {{merchant.acceptingOrders ? 'btn-secondary' : ''}}"
+        style="margin-top: 24rpx;"
+        loading="{{toggling}}"
+        disabled="{{toggling}}"
+        bindtap="toggleAccepting"
+      >
+        {{merchant.acceptingOrders ? '暂停接单' : '开始接单'}}
+      </button>
+    </view>
+
+    <block wx:if="{{tab == 'orders'}}">
+      <scroll-view
+        class="filter-scroll"
+        scroll-x
+        enhanced
+        show-scrollbar="{{false}}"
+      >
+        <view
+          wx:for="{{orderFilters}}"
+          wx:key="key"
+          class="filter-chip {{orderStatus == item.key ? 'filter-chip--active' : ''}}"
+          data-status="{{item.key}}"
+          hover-class="is-pressed"
+          bindtap="selectOrderStatus"
+        >
+          {{item.label}}
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{ordersLoading}}">
+        <view class="card" wx:for="{{[1, 2]}}" wx:key="*this">
+          <view class="skeleton-row">
+            <view class="merchant-body">
+              <view class="skeleton skeleton-title" style="width: 45%;"></view>
+              <view class="skeleton skeleton-line"></view>
+              <view class="skeleton skeleton-line skeleton-line-short"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{orders.length == 0}}" class="card">
+        <view class="card-text">当前筛选下没有订单。</view>
+      </view>
+
+      <view
+        wx:for="{{orders}}"
+        wx:key="id"
+        class="card"
+        hover-class="is-pressed"
+        data-id="{{item.id}}"
+        bindtap="openOrder"
+      >
+        <view class="row">
+          <view class="merchant-name">{{item.addressLabel}}</view>
+          <view class="badge {{item.statusClass}}">{{item.statusText}}</view>
+        </view>
+        <view class="card-text text-clamp-2">{{item.summary}}</view>
+        <view class="row" style="margin-top: 12rpx;">
+          <view class="card-text" style="margin-top: 0;">
+            {{item.timeLabel}} · {{item.deliveryLabel}}
+          </view>
+          <view class="price price-lg">{{item.totalLabel}}</view>
+        </view>
+        <view class="divider"></view>
+        <view class="row">
+          <view class="merchant-meta" style="margin-top: 0;">
+            订单号 {{item.orderNo}}
+          </view>
+          <view class="row" style="gap: 12rpx;">
+            <button
+              wx:if="{{item.canAccept}}"
+              class="btn btn-small"
+              data-id="{{item.id}}"
+              disabled="{{actingOrderId == item.id}}"
+              catchtap="acceptOrder"
+            >
+              接单
+            </button>
+            <button
+              wx:if="{{item.canReady}}"
+              class="btn btn-small"
+              data-id="{{item.id}}"
+              disabled="{{actingOrderId == item.id}}"
+              catchtap="readyOrder"
+            >
+              出餐
+            </button>
+            <button
+              class="btn btn-secondary btn-small"
+              data-id="{{item.id}}"
+              catchtap="openOrder"
+            >
+              详情
+            </button>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{tab == 'menu'}}">
+      <view class="row" style="margin-bottom: 20rpx;">
+        <view class="card-title">商品管理</view>
+        <button class="btn btn-small" bindtap="toggleCreate">
+          {{showCreate ? '收起' : '+ 新增商品'}}
+        </button>
+      </view>
+
+      <view wx:if="{{showCreate}}" class="card">
+        <view class="field">
+          <text class="field-label">商品名称</text>
+          <input
+            class="field-input"
+            placeholder-class="field-placeholder"
+            maxlength="120"
+            value="{{newName}}"
+            placeholder="例如：黄焖鸡米饭"
+            bindinput="onNewNameInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field-label">商品介绍</text>
+          <input
+            class="field-input"
+            placeholder-class="field-placeholder"
+            maxlength="2000"
+            value="{{newDescription}}"
+            placeholder="可选"
+            bindinput="onNewDescriptionInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field-label">默认规格价格（元）</text>
+          <input
+            class="field-input"
+            placeholder-class="field-placeholder"
+            type="digit"
+            value="{{newPriceYuan}}"
+            placeholder="例如：15.00"
+            bindinput="onNewPriceInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field-label">默认规格库存</text>
+          <input
+            class="field-input"
+            placeholder-class="field-placeholder"
+            type="number"
+            value="{{newStock}}"
+            placeholder="例如：30"
+            bindinput="onNewStockInput"
+          />
+        </view>
+        <button
+          class="btn"
+          loading="{{submitting}}"
+          disabled="{{submitting}}"
+          bindtap="createProduct"
+        >
+          保存商品
+        </button>
+      </view>
+
+      <view wx:if="{{menuLoading}}">
+        <view class="card" wx:for="{{[1, 2]}}" wx:key="*this">
+          <view class="skeleton-row">
+            <view class="skeleton skeleton-avatar"></view>
+            <view class="merchant-body">
+              <view class="skeleton skeleton-title"></view>
+              <view class="skeleton skeleton-line"></view>
+              <view class="skeleton skeleton-line skeleton-line-short"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{products.length == 0}}" class="card">
+        <view class="card-title">还没有商品</view>
+        <view class="card-text">点击「新增商品」开始维护菜单。</view>
+      </view>
+
+      <view wx:for="{{products}}" wx:key="id" class="card">
+        <view class="product-main">
+          <view class="product-avatar">{{item.initial}}</view>
+          <view class="product-body">
+            <view class="row">
+              <view class="merchant-name">{{item.name}}</view>
+              <view class="badge {{item.statusClass}}">{{item.statusText}}</view>
+            </view>
+            <view class="merchant-meta">
+              {{item.priceLabel}} · {{item.skuCount}} 个规格
+            </view>
+            <view wx:if="{{item.description}}" class="merchant-meta text-clamp-2">
+              {{item.description}}
+            </view>
+          </view>
+        </view>
+
+        <view class="product-actions">
+          <button
+            class="btn btn-secondary btn-small"
+            data-id="{{item.id}}"
+            bindtap="editProduct"
+          >
+            编辑
+          </button>
+          <button
+            class="btn btn-secondary btn-small"
+            data-id="{{item.id}}"
+            bindtap="goStock"
+          >
+            库存
+          </button>
+          <button
+            class="btn btn-secondary btn-small"
+            data-id="{{item.id}}"
+            data-status="{{item.status}}"
+            bindtap="toggleProductStatus"
+          >
+            {{item.status == 'active' ? '下架' : '上架'}}
+          </button>
+          <button
+            wx:if="{{item.status == 'active'}}"
+            class="btn btn-secondary btn-small"
+            data-id="{{item.id}}"
+            data-action="{{item.soldOut ? 'restore' : 'sold-out'}}"
+            disabled="{{soldOutBusyId == item.id}}"
+            bindtap="toggleProductSoldOut"
+          >
+            {{item.soldOutLabel}}
+          </button>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:if="{{merchant}}" class="merchant-tabbar">
+    <view
+      class="merchant-tabbar__item {{tab == 'orders' ? 'merchant-tabbar__item--active' : ''}}"
+      data-tab="orders"
+      hover-class="is-pressed"
+      bindtap="switchTab"
+    >
+      <view class="mi mi-note merchant-tabbar__icon"></view>
+      <text>订单统计</text>
+    </view>
+    <view
+      class="merchant-tabbar__item {{tab == 'menu' ? 'merchant-tabbar__item--active' : ''}}"
+      data-tab="menu"
+      hover-class="is-pressed"
+      bindtap="switchTab"
+    >
+      <view class="mi mi-store merchant-tabbar__icon"></view>
+      <text>商品管理</text>
+    </view>
+  </view>
+</view>

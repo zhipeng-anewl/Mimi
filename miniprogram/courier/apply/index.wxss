@@ -1,0 +1,8 @@
+.field:first-of-type {
+  margin-top: 24rpx;
+}
+
+.btn-text {
+  justify-content: center;
+  margin-top: 8rpx;
+}

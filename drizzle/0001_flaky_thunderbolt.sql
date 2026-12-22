@@ -1,0 +1,2 @@
+ALTER TABLE "dorm_buildings" ADD COLUMN "sort_order" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "dorm_buildings_zone_name_unique" ON "dorm_buildings" USING btree ("zone_id","name");

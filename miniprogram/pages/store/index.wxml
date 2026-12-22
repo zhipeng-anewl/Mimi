@@ -1,0 +1,111 @@
+<view class="page {{cartCount > 0 ? 'page--with-footer' : ''}}">
+  <view wx:if="{{loading}}">
+    <view class="card">
+      <view class="skeleton skeleton-title" style="width: 55%; height: 40rpx;"></view>
+      <view class="skeleton skeleton-line"></view>
+      <view class="skeleton skeleton-line skeleton-line-short"></view>
+    </view>
+    <view class="card" wx:for="{{[1, 2]}}" wx:key="*this">
+      <view class="skeleton skeleton-title"></view>
+      <view class="skeleton skeleton-line"></view>
+      <view class="skeleton skeleton-line skeleton-line-short"></view>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}">
+    <view class="error">{{error}}</view>
+    <button
+      wx:if="{{merchantId}}"
+      class="btn btn-secondary btn-small"
+      style="margin-top: 20rpx;"
+      bindtap="retryLoad"
+    >
+      重新加载
+    </button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{merchant}}" class="card">
+      <view class="row">
+        <view class="card-title">{{merchant.name}}</view>
+        <view
+          class="badge {{merchant.acceptingOrders ? 'badge--success' : 'badge--neutral'}}"
+        >
+          {{merchant.acceptingOrders ? '营业中' : '休息中'}}
+        </view>
+      </view>
+      <view
+        wx:if="{{merchant.description}}"
+        class="card-text text-clamp-2"
+      >
+        {{merchant.description}}
+      </view>
+      <view class="card-text">{{metaLine}}</view>
+    </view>
+
+    <view wx:if="{{merchant && !merchant.acceptingOrders}}" class="notice">
+      <view class="notice-title">商家休息中</view>
+      <view class="notice-text">
+        可以先浏览菜单，恢复营业后才能提交订单。
+      </view>
+    </view>
+
+    <view wx:if="{{products.length == 0}}" class="card">
+      <view class="card-title">菜单准备中</view>
+      <view class="card-text">商家还没有上架商品。</view>
+    </view>
+
+    <view
+      wx:for="{{products}}"
+      wx:for-index="productIndex"
+      wx:key="id"
+      class="card"
+    >
+      <view class="card-title">{{item.name}}</view>
+      <view wx:if="{{item.description}}" class="card-text text-clamp-2">
+        {{item.description}}
+      </view>
+
+      <view class="divider"></view>
+
+      <view
+        wx:for="{{item.skus}}"
+        wx:for-item="sku"
+        wx:for-index="skuIndex"
+        wx:key="id"
+        class="sku-row"
+      >
+        <view class="sku-row__info">
+          <view class="sku-row__name {{sku.soldOut ? 'muted' : ''}}">
+            {{sku.name}}
+          </view>
+          <view class="merchant-meta">{{sku.stockLabel}}</view>
+        </view>
+        <view class="row" style="gap: 16rpx;">
+          <view class="price {{sku.soldOut ? 'muted' : ''}}">
+            {{sku.priceLabel}}
+          </view>
+          <button
+            class="btn btn-small"
+            disabled="{{sku.soldOut}}"
+            data-product-index="{{productIndex}}"
+            data-sku-index="{{skuIndex}}"
+            bindtap="onAddSku"
+          >
+            {{sku.soldOut ? '售罄' : '加入'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{cartCount > 0}}" class="footer-bar">
+      <view class="footer-bar__info">
+        <view class="footer-bar__label">{{cartCount}} 件商品</view>
+        <view class="price price-lg">{{cartTotalLabel}}</view>
+      </view>
+      <button class="btn footer-bar__action" bindtap="goCart">
+        去结算
+      </button>
+    </view>
+  </block>
+</view>

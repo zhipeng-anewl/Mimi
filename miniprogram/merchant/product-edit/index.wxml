@@ -1,0 +1,66 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Merchant Menu</view>
+    <view class="title">编辑商品</view>
+    <view class="subtitle">修改商品信息、SKU 价格和库存。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="row" style="margin-bottom: 24rpx;">
+    <button class="btn btn-secondary btn-small" bindtap="goBack">返回</button>
+    <button class="btn btn-small" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
+      保存
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载商品…</view>
+  </view>
+
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">商品信息</view>
+      <view class="field" style="margin-top: 24rpx;">
+        <text class="field-label">商品名称</text>
+        <input class="field-input" maxlength="120" value="{{name}}" bindinput="onNameInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">商品介绍</text>
+        <input class="field-input" maxlength="2000" value="{{description}}" bindinput="onDescriptionInput" />
+      </view>
+      <view class="switch-row">
+        <text class="field-label" style="margin-bottom: 0;">商品上架</text>
+        <switch checked="{{status == 'active'}}" color="#FF7A00" bindchange="toggleStatus" />
+      </view>
+    </view>
+
+    <view wx:for="{{skus}}" wx:for-item="sku" wx:for-index="index" wx:key="id" class="card">
+      <view class="row">
+        <view class="card-title">SKU {{index + 1}}</view>
+        <view class="badge">{{sku.soldOut ? "售罄" : "在售"}}</view>
+      </view>
+
+      <view class="field" style="margin-top: 24rpx;">
+        <text class="field-label">规格名称</text>
+        <input class="field-input" maxlength="80" value="{{sku.name}}" data-index="{{index}}" bindinput="onSkuNameInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">价格（元）</text>
+        <input class="field-input" type="digit" value="{{sku.priceYuan}}" data-index="{{index}}" bindinput="onSkuPriceInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">在手库存</text>
+        <input class="field-input" type="number" value="{{sku.stockQuantity}}" data-index="{{index}}" bindinput="onSkuStockInput" />
+      </view>
+      <view class="switch-row">
+        <text class="field-label" style="margin-bottom: 0;">不限量</text>
+        <switch checked="{{sku.unlimitedStock}}" color="#FF7A00" data-index="{{index}}" bindchange="onSkuUnlimitedChange" />
+      </view>
+      <view class="switch-row">
+        <text class="field-label" style="margin-bottom: 0;">售罄</text>
+        <switch checked="{{sku.soldOut}}" color="#b42318" data-index="{{index}}" bindchange="onSkuSoldOutChange" />
+      </view>
+    </view>
+  </block>
+</view>

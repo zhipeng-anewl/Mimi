@@ -1,0 +1,87 @@
+<view class="page">
+  <view wx:if="{{!loading && !loggedIn}}" class="card">
+    <view class="card-title">还没有登录</view>
+    <view class="card-text">
+      微信登录后可以保存宿舍地址、下单并查看配送进度。
+    </view>
+    <button class="btn" style="margin-top: 24rpx;" bindtap="goLogin">
+      微信登录
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载账号信息…</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <button
+    wx:if="{{error}}"
+    class="btn btn-secondary btn-small"
+    style="margin-bottom: 24rpx;"
+    bindtap="retryLoad"
+  >
+    重新加载
+  </button>
+
+  <block wx:if="{{!loading && loggedIn}}">
+    <view class="profile-card">
+      <view class="profile-avatar">{{initial}}</view>
+      <view class="profile-info">
+        <view class="profile-name">{{displayName}}</view>
+        <view class="profile-role">{{activeRoleText}}</view>
+      </view>
+      <view
+        wx:if="{{!isCustomer}}"
+        class="profile-action"
+        hover-class="is-pressed"
+        bindtap="backToCustomer"
+      >
+        返回点餐
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="list-item" hover-class="is-pressed" bindtap="goOrders">
+        <view class="mi mi-note mi--brand"></view>
+        <view class="list-item__label">我的订单</view>
+        <view class="list-item__arrow">›</view>
+      </view>
+      <view class="list-item" hover-class="is-pressed" bindtap="goAddresses">
+        <view class="mi mi-location mi--brand"></view>
+        <view class="list-item__label">我的地址</view>
+        <view class="list-item__arrow">›</view>
+      </view>
+    </view>
+
+    <view class="service-grid">
+      <view
+        class="service-card service-card--warm"
+        hover-class="is-pressed"
+        bindtap="handleMerchant"
+      >
+        <view class="service-card__title">
+          <view class="mi mi-store mi--brand"></view>
+          <text>商家服务</text>
+        </view>
+        <view class="service-card__hint">{{merchant.hint}}</view>
+        <view class="service-card__action">{{merchant.actionText}} ›</view>
+      </view>
+
+      <view
+        class="service-card service-card--cool"
+        hover-class="is-pressed"
+        bindtap="handleCourier"
+      >
+        <view class="service-card__title">
+          <view class="mi mi-motorbike mi--brand"></view>
+          <text>配送服务</text>
+        </view>
+        <view class="service-card__hint">{{courier.hint}}</view>
+        <view class="service-card__action">{{courier.actionText}} ›</view>
+      </view>
+    </view>
+
+    <button class="btn btn-danger" bindtap="confirmLogout">退出登录</button>
+  </block>
+</view>

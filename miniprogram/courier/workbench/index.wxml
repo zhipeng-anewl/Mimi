@@ -1,0 +1,222 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Courier</view>
+    <view class="title">配送工作台</view>
+    <view class="subtitle">接单、取餐、送达与异常上报。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="column">
+    <view class="error">{{error}}</view>
+    <button class="btn btn-secondary btn-small" bindtap="retryLoad">
+      重新加载
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载配送信息…</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{state == 'login'}}" class="card">
+      <view class="card-title">还没有登录</view>
+      <view class="card-text">微信登录后可以申请配送员并接单。</view>
+      <button class="btn" style="margin-top: 24rpx;" bindtap="goLogin">
+        微信登录
+      </button>
+    </view>
+
+    <view wx:elif="{{state == 'none'}}" class="card">
+      <view class="card-title">还不是配送员</view>
+      <view class="card-text">
+        提交申请，审核通过后即可接单取餐。
+      </view>
+      <button
+        class="btn"
+        style="margin-top: 24rpx;"
+        loading="{{applying}}"
+        disabled="{{applying}}"
+        bindtap="apply"
+      >
+        申请成为配送员
+      </button>
+    </view>
+
+    <view wx:elif="{{state == 'pending'}}" class="card">
+      <view class="row">
+        <view class="card-title">配送员资格</view>
+        <view class="badge">{{statusText}}</view>
+      </view>
+      <view class="card-text">
+        资格审核通过后才能查看任务池并接单，如有疑问请联系平台管理员。
+      </view>
+    </view>
+
+    <block wx:if="{{state == 'ready'}}">
+      <view wx:if="{{profile}}" class="card">
+        <view class="row">
+          <view class="card-title">在线接单</view>
+          <switch
+            checked="{{online}}"
+            color="#FF7A00"
+            disabled="{{toggling}}"
+            bindchange="toggleOnline"
+          />
+        </view>
+        <view class="card-text">
+          今日完成 {{todayCompleted}} 单{{todayFeeLabel ? ' · 配送费 ' + todayFeeLabel : ''}}
+        </view>
+        <view wx:if="{{!online}}" class="card-text">
+          离线状态下不会收到新任务，进行中的任务仍保留。
+        </view>
+      </view>
+
+      <view class="row" style="margin-bottom: 24rpx;">
+        <button
+          class="{{tab == 'pool' ? 'btn' : 'btn btn-secondary'}} btn-small"
+          data-tab="pool"
+          bindtap="switchTab"
+        >
+          任务池{{pool.length > 0 ? ' ' + pool.length : ''}}
+        </button>
+        <button
+          class="{{tab == 'current' ? 'btn' : 'btn btn-secondary'}} btn-small"
+          data-tab="current"
+          bindtap="switchTab"
+        >
+          进行中{{current.length > 0 ? ' ' + current.length : ''}}
+        </button>
+        <button
+          class="{{tab == 'history' ? 'btn' : 'btn btn-secondary'}} btn-small"
+          data-tab="history"
+          bindtap="switchTab"
+        >
+          历史
+        </button>
+      </view>
+
+      <block wx:if="{{tab == 'pool'}}">
+        <view wx:if="{{poolLoading}}" class="card">
+          <view class="card-text">加载任务池…</view>
+        </view>
+
+        <view wx:elif="{{pool.length == 0}}" class="card">
+          <view class="card-text">
+            {{online ? '当前没有可接任务，稍后再看看。' : '上线后才会显示任务池。'}}
+          </view>
+        </view>
+
+        <view wx:for="{{pool}}" wx:key="id" class="card">
+          <view class="row">
+            <view class="merchant-name">{{item.merchantName}}</view>
+            <view class="merchant-name">{{item.feeLabel}}</view>
+          </view>
+          <view class="merchant-meta">
+            {{item.buildingName}} {{item.floor}}层 ·
+            {{item.deliveryMethod == 'door' ? '送至门口' : '送至楼下'}}
+          </view>
+          <button
+            class="btn"
+            style="margin-top: 16rpx;"
+            disabled="{{actingId == item.id}}"
+            data-id="{{item.id}}"
+            bindtap="acceptPoolTask"
+          >
+            接单
+          </button>
+        </view>
+      </block>
+
+      <block wx:if="{{tab == 'current'}}">
+        <view wx:if="{{currentLoading}}" class="card">
+          <view class="card-text">加载进行中任务…</view>
+        </view>
+
+        <view wx:elif="{{current.length == 0}}" class="card">
+          <view class="card-text">没有进行中的任务。</view>
+        </view>
+
+        <view wx:for="{{current}}" wx:key="id" class="card">
+          <view class="row">
+            <view class="merchant-name">{{item.orderNo}}</view>
+            <view class="badge">{{item.statusText}}</view>
+          </view>
+          <view class="merchant-meta">{{item.addressLabel}}</view>
+          <view wx:if="{{item.contactName}}" class="merchant-meta">
+            {{item.contactName}} · {{item.contactPhoneMasked}}
+          </view>
+          <view wx:if="{{item.remark}}" class="merchant-meta">
+            备注：{{item.remark}}
+          </view>
+
+          <view class="column" style="margin-top: 16rpx;">
+            <button
+              wx:if="{{item.canPickup}}"
+              class="btn"
+              disabled="{{actingId == item.id}}"
+              data-id="{{item.id}}"
+              bindtap="pickup"
+            >
+              确认取餐
+            </button>
+            <button
+              wx:if="{{item.canStart}}"
+              class="btn"
+              disabled="{{actingId == item.id}}"
+              data-id="{{item.id}}"
+              bindtap="start"
+            >
+              开始配送
+            </button>
+            <button
+              wx:if="{{item.canComplete}}"
+              class="btn"
+              disabled="{{actingId == item.id}}"
+              data-id="{{item.id}}"
+              bindtap="complete"
+            >
+              确认送达
+            </button>
+            <button
+              wx:if="{{item.canIssue}}"
+              class="btn btn-danger"
+              disabled="{{actingId == item.id}}"
+              data-id="{{item.id}}"
+              bindtap="issue"
+            >
+              上报异常
+            </button>
+          </view>
+        </view>
+      </block>
+
+      <block wx:if="{{tab == 'history'}}">
+        <view wx:if="{{historyLoading}}" class="card">
+          <view class="card-text">加载历史任务…</view>
+        </view>
+
+        <view wx:elif="{{history.length == 0}}" class="card">
+          <view class="card-text">暂无历史任务。</view>
+        </view>
+
+        <view wx:for="{{history}}" wx:key="id" class="card">
+          <view class="row">
+            <view class="merchant-name">{{item.orderNo}}</view>
+            <view class="badge">{{item.statusText}}</view>
+          </view>
+          <view class="merchant-meta">
+            {{item.addressLabel}} · {{item.feeLabel}}
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <button
+      wx:if="{{state != 'login'}}"
+      class="btn btn-secondary"
+      style="margin-top: 20rpx;"
+      bindtap="backToCustomer"
+    >
+      返回点餐
+    </button>
+  </block>
+</view>

@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Order</view>
+    <view class="title">订单详情</view>
+    <view class="subtitle">查看订单状态，未接单前可以取消。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="column">
+    <view class="error">{{error}}</view>
+    <button wx:if="{{orderId}}" class="btn btn-secondary btn-small" bindtap="retryLoad">
+      重新加载
+    </button>
+  </view>
+
+  <view wx:if="{{payNotice}}" class="notice">
+    <view class="notice-text">{{payNotice}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载订单…</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{order}}" class="card">
+      <view class="row">
+        <view class="card-title">{{order.merchantName}}</view>
+        <view class="badge {{statusClass}}">{{statusText}}</view>
+      </view>
+      <view class="card-text">订单号：{{order.orderNo}}</view>
+      <view class="card-text">下单时间：{{order.createdAt}}</view>
+      <view wx:if="{{order.remark}}" class="card-text">备注：{{order.remark}}</view>
+
+      <view class="divider"></view>
+
+      <view wx:for="{{order.items}}" wx:key="id" class="row" style="padding: 8rpx 0;">
+        <view>
+          <view class="merchant-name">{{item.productName}}</view>
+          <view class="merchant-meta">{{item.skuName}} × {{item.quantity}}</view>
+        </view>
+        <view class="merchant-name">¥{{item.lineTotalCents / 100}}</view>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="row"><text class="card-text">商品小计</text><text>{{subtotalLabel}}</text></view>
+      <view class="row" style="margin-top: 12rpx;"><text class="card-text">打包费</text><text>{{packFeeLabel}}</text></view>
+      <view class="row" style="margin-top: 12rpx;"><text class="card-text">配送费</text><text>{{deliveryFeeLabel}}</text></view>
+      <view class="row" style="margin-top: 12rpx;"><text class="card-title">合计</text><text class="card-title">{{totalLabel}}</text></view>
+    </view>
+
+    <view wx:if="{{order}}" class="card">
+      <view class="card-title">收货信息</view>
+      <view class="card-text">
+        {{order.address.buildingName}} {{order.address.floor}}层 {{order.address.room}}
+      </view>
+      <view class="card-text">
+        {{order.address.contactName}} · 尾号 {{order.address.phoneLast4}}
+      </view>
+      <view class="card-text">
+        配送方式：{{order.deliveryMethod == 'door' ? '配送至门口' : '配送至楼下'}}
+      </view>
+    </view>
+
+    <view wx:if="{{canPay}}" class="column">
+      <button class="btn" loading="{{paying}}" disabled="{{paying}}" bindtap="payOrder">
+        去支付 {{totalLabel}}
+      </button>
+    </view>
+
+    <view wx:if="{{canCancel}}" class="column">
+      <button class="btn btn-danger" loading="{{cancelling}}" disabled="{{cancelling || paying}}" bindtap="confirmCancel">
+        {{cancelLabel}}
+      </button>
+    </view>
+
+    <button class="btn btn-secondary" style="margin-top: 20rpx;" bindtap="goHome">
+      返回首页
+    </button>
+  </block>
+</view>

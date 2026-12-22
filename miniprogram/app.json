@@ -1,0 +1,73 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/orders/index",
+    "pages/profile/index",
+    "pages/login/login",
+    "pages/store/index",
+    "pages/cart/index",
+    "pages/order/detail/index",
+    "pages/address/list/index",
+    "pages/address/edit/index",
+    "pages/merchant-apply/index"
+  ],
+  "subPackages": [
+    {
+      "root": "merchant",
+      "name": "merchant",
+      "pages": [
+        "workbench/index",
+        "order-detail/index",
+        "product-edit/index",
+        "stock/index"
+      ]
+    },
+    {
+      "root": "courier",
+      "name": "courier",
+      "pages": ["workbench/index", "apply/index"]
+    }
+  ],
+  "preloadRule": {
+    "pages/profile/index": {
+      "network": "wifi",
+      "packages": ["merchant", "courier"]
+    }
+  },
+  "tabBar": {
+    "color": "#6B6257",
+    "selectedColor": "#FF7A00",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/orders/index",
+        "text": "订单",
+        "iconPath": "assets/tabbar/orders.png",
+        "selectedIconPath": "assets/tabbar/orders-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarTitleText": "Mimi",
+    "navigationBarBackgroundColor": "#FDFBF7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FDFBF7",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

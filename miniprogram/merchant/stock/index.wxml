@@ -1,0 +1,84 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Inventory</view>
+    <view class="title">库存管理</view>
+    <view class="subtitle">
+      {{productId ? '仅显示当前商品' : '调整 SKU 在手库存、不限量与售罄状态。'}}
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="column">
+    <view class="error">{{error}}</view>
+    <button class="btn btn-secondary btn-small" bindtap="retryLoad">
+      重新加载
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}">
+    <view class="card" wx:for="{{[1, 2]}}" wx:key="*this">
+      <view class="skeleton skeleton-title"></view>
+      <view class="skeleton skeleton-line"></view>
+      <view class="skeleton skeleton-line skeleton-line-short"></view>
+    </view>
+  </view>
+
+  <view wx:elif="{{rows.length == 0}}" class="card">
+    <view class="card-title">没有可管理的规格</view>
+    <view class="card-text">先到商品管理添加商品和规格。</view>
+  </view>
+
+  <view wx:for="{{rows}}" wx:key="id" class="card">
+    <view class="row">
+      <view class="merchant-name">{{item.productName}} · {{item.skuName}}</view>
+      <view
+        class="badge {{item.soldOut ? 'badge--warning' : (item.unlimitedStock ? 'badge--info' : 'badge--success')}}"
+      >
+        {{item.soldOut ? '售罄' : (item.unlimitedStock ? '不限量' : '在售')}}
+      </view>
+    </view>
+    <view class="merchant-meta">{{item.priceLabel}}</view>
+
+    <view class="field" style="margin-top: 16rpx;">
+      <text class="field-label">在手库存</text>
+      <input
+        class="field-input"
+        placeholder-class="field-placeholder"
+        type="number"
+        value="{{item.stockQuantity}}"
+        data-index="{{index}}"
+        bindinput="onStockInput"
+      />
+    </view>
+
+    <view class="switch-row">
+      <text class="field-label" style="margin-bottom: 0;">不限量</text>
+      <switch
+        checked="{{item.unlimitedStock}}"
+        color="#D9480F"
+        data-index="{{index}}"
+        bindchange="onUnlimitedChange"
+      />
+    </view>
+
+    <view class="switch-row">
+      <text class="field-label" style="margin-bottom: 0;">售罄</text>
+      <switch
+        checked="{{item.soldOut}}"
+        color="#D9480F"
+        data-index="{{index}}"
+        bindchange="onSoldOutChange"
+      />
+    </view>
+
+    <button
+      class="btn btn-small"
+      style="margin-top: 16rpx;"
+      loading="{{savingId == item.id}}"
+      disabled="{{savingId == item.id}}"
+      data-index="{{index}}"
+      bindtap="saveRow"
+    >
+      保存
+    </button>
+  </view>
+</view>

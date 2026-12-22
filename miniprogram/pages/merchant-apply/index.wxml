@@ -1,0 +1,107 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Merchant</view>
+    <view class="title">商家入驻</view>
+    <view class="subtitle">
+      提交店铺信息后，由平台管理员审核。审核通过后会获得商家身份。
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载申请状态…</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{merchant}}" class="card">
+      <view class="row">
+        <view class="card-title">{{merchant.name}}</view>
+        <view class="badge">{{statusText}}</view>
+      </view>
+      <view class="card-text">
+        {{merchant.description || '暂无店铺介绍'}}
+      </view>
+      <view class="divider"></view>
+      <view class="card-text">
+        <block wx:if="{{merchant.status == 'pending'}}">
+          申请已提交，正在等待平台审核。
+        </block>
+        <block wx:elif="{{merchant.status == 'active'}}">
+          已通过审核，可以进入商家工作台。
+        </block>
+        <block wx:elif="{{merchant.status == 'rejected'}}">
+          审核未通过，请联系平台管理员补充资料。
+        </block>
+        <block wx:elif="{{merchant.status == 'suspended'}}">
+          商家账号已暂停，请联系平台管理员。
+        </block>
+        <block wx:else>
+          当前状态：{{merchant.status}}
+        </block>
+      </view>
+
+      <button
+        wx:if="{{merchant.status == 'active'}}"
+        class="btn"
+        style="margin-top: 24rpx;"
+        bindtap="goWorkbench"
+      >
+        进入商家工作台
+      </button>
+    </view>
+
+    <view wx:else class="card">
+      <view class="card-title">填写店铺信息</view>
+      <view class="card-text">
+        当前固定配送区域：示例大学示例校区 · 示例公寓。
+      </view>
+
+      <view class="field" style="margin-top: 28rpx;">
+        <text class="field-label">店铺名称</text>
+        <input
+          class="field-input"
+          placeholder-class="field-placeholder"
+          maxlength="120"
+          placeholder="例如：示例小摊"
+          value="{{name}}"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field-label">店铺介绍</text>
+        <input
+          class="field-input"
+          placeholder-class="field-placeholder"
+          maxlength="2000"
+          placeholder="简单介绍主营餐品"
+          value="{{description}}"
+          bindinput="onDescriptionInput"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field-label">联系电话</text>
+        <input
+          class="field-input"
+          placeholder-class="field-placeholder"
+          maxlength="11"
+          type="number"
+          placeholder="用于平台联系和审核"
+          value="{{contactPhone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+
+      <button
+        class="btn"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+        bindtap="submit"
+      >
+        提交入驻申请
+      </button>
+    </view>
+  </block>
+</view>

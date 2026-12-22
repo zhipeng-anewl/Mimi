@@ -1,0 +1,89 @@
+<view class="page">
+  <view class="hero">
+    <view class="eyebrow">Merchant Order</view>
+    <view class="title">订单详情</view>
+    <view class="subtitle">核对商品与收货信息后接单或拒单。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="column">
+    <view class="error">{{error}}</view>
+    <button wx:if="{{orderId}}" class="btn btn-secondary btn-small" bindtap="retryLoad">
+      重新加载
+    </button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card">
+    <view class="card-text">加载订单…</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{order}}" class="card">
+      <view class="row">
+        <view class="card-title">{{order.orderNo}}</view>
+        <view class="badge">{{statusText}}</view>
+      </view>
+      <view class="card-text">下单时间：{{order.createdAt}}</view>
+      <view wx:if="{{order.remark}}" class="card-text">备注：{{order.remark}}</view>
+
+      <view class="divider"></view>
+
+      <view wx:for="{{order.items}}" wx:key="id" class="row" style="padding: 8rpx 0;">
+        <view>
+          <view class="merchant-name">{{item.productName}}</view>
+          <view class="merchant-meta">{{item.skuName}} × {{item.quantity}}</view>
+        </view>
+        <view class="merchant-name">¥{{item.lineTotalCents / 100}}</view>
+      </view>
+
+      <view class="divider"></view>
+      <view class="row">
+        <text class="card-title">合计</text>
+        <text class="card-title">{{totalLabel}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{order}}" class="card">
+      <view class="card-title">收货信息</view>
+      <view class="card-text">
+        {{order.address.buildingName}} {{order.address.floor}}层 {{order.address.room}}
+      </view>
+      <view class="card-text">
+        {{order.address.contactName}} · 尾号 {{order.address.phoneLast4}}
+      </view>
+      <view class="card-text">
+        配送方式：{{order.deliveryMethod == 'door' ? '配送至门口' : '配送至楼下'}}
+      </view>
+    </view>
+
+    <view wx:if="{{canAct}}" class="column">
+      <button class="btn" loading="{{acting}}" disabled="{{acting}}" bindtap="accept">
+        接单
+      </button>
+      <button class="btn btn-danger" loading="{{acting}}" disabled="{{acting}}" bindtap="reject">
+        拒单并退款
+      </button>
+    </view>
+
+    <view wx:if="{{canReady}}" class="column">
+      <button class="btn" loading="{{acting}}" disabled="{{acting}}" bindtap="ready">
+        完成出餐
+      </button>
+    </view>
+
+    <view wx:if="{{canSelfStart}}" class="column">
+      <button class="btn" loading="{{acting}}" disabled="{{acting}}" bindtap="selfStart">
+        开始自配送
+      </button>
+    </view>
+
+    <view wx:if="{{canSelfComplete}}" class="column">
+      <button class="btn" loading="{{acting}}" disabled="{{acting}}" bindtap="selfComplete">
+        确认送达
+      </button>
+    </view>
+
+    <button class="btn btn-secondary" style="margin-top: 20rpx;" bindtap="goBack">
+      返回订单列表
+    </button>
+  </block>
+</view>
